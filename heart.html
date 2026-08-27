@@ -1,0 +1,5551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+VINKI · Neural Particle Heart
+</title>
+
+
+<style>
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    background: #010208;
+}
+
+
+body {
+
+    font-family:
+        Inter,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    color: white;
+
+
+    background:
+
+        radial-gradient(
+            circle at 64% 40%,
+            rgba(85, 216, 255, .085),
+            transparent 22%
+        ),
+
+        radial-gradient(
+            circle at 64% 44%,
+            rgba(137, 77, 255, .105),
+            transparent 34%
+        ),
+
+        radial-gradient(
+            circle at 64% 70%,
+            rgba(255, 92, 190, .04),
+            transparent 24%
+        ),
+
+        linear-gradient(
+            145deg,
+            #010208 0%,
+            #040512 45%,
+            #020108 100%
+        );
+}
+
+
+/* =========================================================
+   FUTURE GRID
+========================================================= */
+
+#grid {
+
+    position: fixed;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    z-index: 0;
+
+    opacity: .14;
+
+
+    background-image:
+
+        linear-gradient(
+            rgba(103, 179, 255, .055) 1px,
+            transparent 1px
+        ),
+
+        linear-gradient(
+            90deg,
+            rgba(103, 179, 255, .055) 1px,
+            transparent 1px
+        );
+
+
+    background-size:
+        62px 62px;
+
+
+    mask-image:
+
+        radial-gradient(
+            circle at 64% 44%,
+            black,
+            transparent 72%
+        );
+
+    -webkit-mask-image:
+
+        radial-gradient(
+            circle at 64% 44%,
+            black,
+            transparent 72%
+        );
+}
+
+
+/* =========================================================
+   CANVAS
+========================================================= */
+
+canvas {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    z-index: 2;
+}
+
+
+/* =========================================================
+   LEFT CODE PANEL
+========================================================= */
+
+#codePanel {
+
+    position: fixed;
+
+    left: 0;
+    top: 0;
+
+    width: 35%;
+    height: 100vh;
+
+    z-index: 8;
+
+    padding:
+        32px
+        22px;
+
+    overflow: hidden;
+
+
+    background:
+
+        linear-gradient(
+            90deg,
+            rgba(2, 5, 17, .92),
+            rgba(4, 7, 24, .69),
+            rgba(4, 7, 24, .18)
+        );
+
+
+    border-right:
+
+        1px solid
+        rgba(94, 208, 255, .10);
+
+
+    backdrop-filter:
+        blur(10px);
+
+
+    -webkit-mask-image:
+
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 7%,
+            black 91%,
+            transparent 100%
+        );
+
+    mask-image:
+
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 7%,
+            black 91%,
+            transparent 100%
+        );
+}
+
+
+/* moving scanner */
+
+#codePanel::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+
+    height: 1px;
+
+    top: -5%;
+
+
+    background:
+
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(83, 219, 255, .50),
+            rgba(192, 137, 255, .35),
+            transparent
+        );
+
+
+    box-shadow:
+
+        0 0 18px
+        rgba(95, 221, 255, .35);
+
+
+    animation:
+
+        scanner
+        6s
+        linear
+        infinite;
+}
+
+
+@keyframes scanner {
+
+    from {
+        top: -5%;
+    }
+
+    to {
+        top: 105%;
+    }
+}
+
+
+/* code */
+
+#codeContent {
+
+    white-space: pre;
+
+    font-family:
+        "Courier New",
+        monospace;
+
+    font-size: 11px;
+
+    line-height: 1.84;
+
+    color:
+        rgba(129, 181, 255, .61);
+
+
+    text-shadow:
+
+        0 0 10px
+        rgba(61, 165, 255, .08);
+
+
+    animation:
+
+        scrollCode
+        31s
+        linear
+        infinite;
+}
+
+
+@keyframes scrollCode {
+
+    0% {
+
+        transform:
+            translateY(10vh);
+    }
+
+    100% {
+
+        transform:
+            translateY(-58%);
+    }
+}
+
+
+.kw {
+    color: #d884ff;
+}
+
+.fn {
+    color: #73e8ff;
+}
+
+.cls {
+    color: #7effd7;
+}
+
+.str {
+    color: #ff9fd6;
+}
+
+.num {
+    color: #a997ff;
+}
+
+.cm {
+
+    color:
+        rgba(117, 140, 176, .47);
+
+    font-style: italic;
+}
+
+
+/* =========================================================
+   TOP UI
+========================================================= */
+
+#topHud {
+
+    position: fixed;
+
+    right: 29px;
+    top: 25px;
+
+    z-index: 15;
+
+    pointer-events: none;
+
+    text-align: right;
+}
+
+
+#topHud .title {
+
+    font-size: 10px;
+
+    letter-spacing: .55em;
+
+    color:
+        rgba(214, 241, 255, .69);
+
+
+    text-shadow:
+
+        0 0 16px
+        rgba(88, 214, 255, .35);
+}
+
+
+#topHud .sub {
+
+    margin-top: 8px;
+
+    font-size: 8px;
+
+    letter-spacing: .32em;
+
+    color:
+        rgba(159, 142, 205, .36);
+}
+
+
+/* =========================================================
+   BOTTOM TIP
+========================================================= */
+
+#tip {
+
+    position: fixed;
+
+    right: 29px;
+    bottom: 22px;
+
+    z-index: 15;
+
+    pointer-events: none;
+
+    font-size: 8px;
+
+    letter-spacing: .32em;
+
+    color:
+        rgba(198, 220, 255, .23);
+
+    opacity: 0;
+
+
+    animation:
+
+        showTip
+        2s
+        ease
+        7s
+        forwards;
+}
+
+
+@keyframes showTip {
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* =========================================================
+   VINKI SIGNATURE
+========================================================= */
+
+#signatureWrap {
+
+    position: fixed;
+
+    left: 64%;
+    bottom: 5.4vh;
+
+    transform:
+        translateX(-50%);
+
+    z-index: 20;
+
+    text-align: center;
+
+    pointer-events: none;
+}
+
+
+#signatureGlow {
+
+    position: absolute;
+
+    left: 50%;
+    top: 42%;
+
+    width: 250%;
+    height: 240%;
+
+
+    transform:
+
+        translate(
+            -50%,
+            -50%
+        )
+
+        scale(.45);
+
+
+    opacity: 0;
+
+
+    filter:
+        blur(30px);
+
+
+    background:
+
+        radial-gradient(
+            ellipse,
+            rgba(92, 222, 255, .17),
+            rgba(148, 93, 255, .10) 35%,
+            rgba(255, 99, 193, .055) 52%,
+            transparent 72%
+        );
+
+
+    transition:
+
+        opacity
+        3s
+        ease,
+
+        transform
+        3.5s
+        cubic-bezier(.16,.8,.22,1);
+}
+
+
+#signature {
+
+    position: relative;
+
+    color: transparent;
+
+
+    background:
+
+        linear-gradient(
+            102deg,
+
+            #ffffff 0%,
+
+            #c9f5ff 18%,
+
+            #6de6ff 36%,
+
+            #b49bff 57%,
+
+            #ff9cda 74%,
+
+            #ffffff 100%
+        );
+
+
+    background-size:
+        260% 100%;
+
+
+    -webkit-background-clip:
+        text;
+
+    background-clip:
+        text;
+
+
+    font-size:
+
+        clamp(
+            31px,
+            3.3vw,
+            55px
+        );
+
+
+    font-weight:
+        250;
+
+
+    letter-spacing:
+        1.05em;
+
+    padding-left:
+        1.05em;
+
+
+    opacity: 0;
+
+
+    filter:
+        blur(20px);
+
+
+    transform:
+
+        translateY(18px)
+        scale(.94);
+
+
+    text-shadow:
+
+        0 0 24px
+        rgba(89, 219, 255, .12);
+
+
+    transition:
+
+        opacity
+        3s
+        ease,
+
+        filter
+        3.5s
+        ease,
+
+        transform
+        3.6s
+        cubic-bezier(.16,.8,.22,1),
+
+        letter-spacing
+        3.6s
+        cubic-bezier(.16,.8,.22,1),
+
+        padding-left
+        3.6s
+        cubic-bezier(.16,.8,.22,1);
+}
+
+
+/* line */
+
+#signature::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 7%;
+    right: 7%;
+
+    bottom: -13px;
+
+    height: 1px;
+
+
+    opacity: 0;
+
+
+    transform:
+        scaleX(.03);
+
+
+    background:
+
+        linear-gradient(
+            90deg,
+
+            transparent,
+
+            rgba(78, 220, 255, .65),
+
+            rgba(255, 255, 255, .90),
+
+            rgba(180, 125, 255, .68),
+
+            transparent
+        );
+
+
+    box-shadow:
+
+        0 0 10px
+        rgba(70, 217, 255, .26);
+
+
+    transition:
+
+        opacity
+        2s
+        ease
+        1s,
+
+        transform
+        2.7s
+        ease
+        1s;
+}
+
+
+/* subtitle */
+
+#signatureSub {
+
+    margin-top: 23px;
+
+    opacity: 0;
+
+    transform:
+        translateY(7px);
+
+    transition:
+        opacity 2s ease 1.2s,
+        transform 2s ease 1.2s;
+
+
+    font-size: 7px;
+
+    letter-spacing: .45em;
+
+    padding-left: .45em;
+
+
+    color:
+        rgba(152, 206, 255, .40);
+}
+
+
+#signatureWrap.show
+#signature {
+
+    opacity: 1;
+
+    filter:
+        blur(0);
+
+    transform:
+        translateY(0)
+        scale(1);
+
+
+    letter-spacing:
+        .51em;
+
+    padding-left:
+        .51em;
+
+
+    animation:
+
+        signatureShimmer
+        8s
+        linear
+        3.5s
+        infinite;
+}
+
+
+#signatureWrap.show
+#signatureGlow {
+
+    opacity: 1;
+
+    transform:
+
+        translate(
+            -50%,
+            -50%
+        )
+
+        scale(1);
+}
+
+
+#signatureWrap.show
+#signature::after {
+
+    opacity: .78;
+
+    transform:
+        scaleX(1);
+}
+
+
+#signatureWrap.show
+#signatureSub {
+
+    opacity: 1;
+
+    transform:
+        translateY(0);
+}
+
+
+@keyframes signatureShimmer {
+
+    from {
+
+        background-position:
+            250% 50%;
+    }
+
+    to {
+
+        background-position:
+            -20% 50%;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media
+(max-width: 760px) {
+
+    #codePanel {
+        display: none;
+    }
+
+    #topHud {
+        display: none;
+    }
+
+    #tip {
+        display: none;
+    }
+
+    #signatureWrap {
+        left: 50%;
+    }
+}
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+<div id="grid"></div>
+
+
+<div id="topHud">
+
+    <div class="title">
+        VINKI // CORE
+    </div>
+
+    <div class="sub">
+        PARTICLE SYSTEM ONLINE
+    </div>
+
+</div>
+
+
+
+<div id="codePanel">
+
+<div id="codeContent"><span class="cm">// ===== NEURAL HEART SYSTEM =====</span>
+
+<span class="kw">class</span> <span class="cls">VinkiCore</span> {
+
+    <span class="fn">initialize</span>() {
+
+        particles = <span class="num">6600</span>;
+
+        core = <span class="str">"VINKI"</span>;
+
+        system.<span class="fn">connect</span>();
+
+        universe.<span class="fn">wake</span>();
+
+    }
+
+
+    <span class="fn">formation</span>() {
+
+        <span class="kw">for</span> (particle of particles) {
+
+            particle.<span class="fn">orbit</span>();
+
+            particle.<span class="fn">sync</span>();
+
+            particle.<span class="fn">findTarget</span>();
+
+            particle.<span class="fn">formHeart</span>();
+
+        }
+
+    }
+
+
+    <span class="fn">heartbeat</span>() {
+
+        <span class="kw">while</span> (core === <span class="str">"VINKI"</span>) {
+
+            heart.<span class="fn">pulse</span>();
+
+            light.<span class="fn">breathe</span>();
+
+            energy.<span class="fn">flow</span>();
+
+        }
+
+    }
+
+}
+
+
+<span class="cm">// interaction layer</span>
+
+<span class="kw">if</span> (pointer.<span class="fn">near</span>(heart)) {
+
+    particles.<span class="fn">react</span>();
+
+    field.<span class="fn">distort</span>();
+
+}
+
+
+<span class="kw">if</span> (pointer.<span class="fn">click</span>()) {
+
+    energy.<span class="fn">release</span>();
+
+    particles.<span class="fn">scatter</span>();
+
+    particles.<span class="fn">returnHome</span>();
+
+}
+
+
+<span class="cm">// holographic signature</span>
+
+glyph = <span class="str">"V"</span>;
+
+glyph.<span class="fn">materialize</span>();
+
+glyph.<span class="fn">dissolve</span>();
+
+heart.<span class="fn">remember</span>(
+    <span class="str">"VINKI"</span>
+);
+
+
+<span class="cm">// neural heartbeat protocol</span>
+
+<span class="kw">while</span> (universe.<span class="fn">exists</span>()) {
+
+    light.<span class="fn">remain</span>();
+
+    memory.<span class="fn">stay</span>();
+
+    heart.<span class="fn">beat</span>();
+
+}
+
+
+<span class="cm">// signal locked</span>
+
+<span class="kw">return</span> <span class="str">"VINKI"</span>;
+
+
+<span class="cm">// ===== NEURAL HEART SYSTEM =====</span>
+
+<span class="kw">class</span> <span class="cls">Forever</span> {
+
+    <span class="fn">run</span>() {
+
+        <span class="kw">while</span> (<span class="kw">true</span>) {
+
+            VINKI.<span class="fn">glow</span>();
+
+            stars.<span class="fn">move</span>();
+
+            heart.<span class="fn">beat</span>();
+
+        }
+
+    }
+
+}
+
+</div>
+
+</div>
+
+
+
+<canvas id="heart"></canvas>
+
+
+
+<div id="signatureWrap">
+
+    <div id="signatureGlow"></div>
+
+    <div id="signature">
+        VINKI
+    </div>
+
+    <div id="signatureSub">
+        NEURAL HEART // PARTICLE CORE
+    </div>
+
+</div>
+
+
+
+<div id="tip">
+MOVE · TOUCH · CLICK
+</div>
+
+
+
+<script>
+
+/* =========================================================
+   CANVAS
+========================================================= */
+
+const canvas =
+    document.getElementById("heart");
+
+const ctx =
+    canvas.getContext("2d");
+
+
+const signatureWrap =
+    document.getElementById(
+        "signatureWrap"
+    );
+
+
+let W = 0;
+let H = 0;
+
+let DPR = 1;
+
+let cx = 0;
+let cy = 0;
+
+
+
+/* =========================================================
+   QUALITY SETTINGS
+========================================================= */
+
+/*
+
+电脑性能好：
+
+HEART_COUNT = 5600
+
+轮廓：
+
+OUTLINE_COUNT = 1000
+
+总粒子约6600。
+
+*/
+
+
+const HEART_COUNT =
+    5600;
+
+
+const OUTLINE_COUNT =
+    1000;
+
+
+const RING_COUNT =
+    1050;
+
+
+const FORMATION_TIME =
+    6300;
+
+
+const FOCAL =
+    560;
+
+
+
+/* =========================================================
+   PARTICLES
+========================================================= */
+
+const heartParticles = [];
+
+const ringParticles = [];
+
+const burstParticles = [];
+
+const cursorParticles = [];
+
+const fallingParticles = [];
+
+const miniHearts = [];
+
+const shockWaves = [];
+
+const vGlyph = [];
+
+
+let stars = [];
+
+
+let startTime =
+    performance.now();
+
+
+let signatureShown =
+    false;
+
+
+
+/* =========================================================
+   UTILS
+========================================================= */
+
+function rand(min, max) {
+
+    return (
+        min
+        +
+        Math.random()
+        *
+        (
+            max
+            -
+            min
+        )
+    );
+}
+
+
+function clamp(
+    value,
+    min,
+    max
+) {
+
+    return Math.max(
+
+        min,
+
+        Math.min(
+            max,
+            value
+        )
+    );
+}
+
+
+function easeOutCubic(t) {
+
+    return (
+
+        1
+
+        -
+
+        Math.pow(
+            1 - t,
+            3
+        )
+    );
+}
+
+
+function smoothStep(t) {
+
+    t =
+        clamp(
+            t,
+            0,
+            1
+        );
+
+    return (
+        t * t * (3 - 2 * t)
+    );
+}
+
+
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+function resize() {
+
+    W =
+        window.innerWidth;
+
+    H =
+        window.innerHeight;
+
+
+    DPR =
+        Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
+
+
+    canvas.width =
+        Math.floor(
+            W * DPR
+        );
+
+
+    canvas.height =
+        Math.floor(
+            H * DPR
+        );
+
+
+    canvas.style.width =
+        W + "px";
+
+
+    canvas.style.height =
+        H + "px";
+
+
+    ctx.setTransform(
+        DPR,
+        0,
+        0,
+        DPR,
+        0,
+        0
+    );
+
+
+    cx =
+
+        W < 760
+
+        ?
+
+        W * .5
+
+        :
+
+        W * .64;
+
+
+    cy =
+        H * .405;
+
+
+    buildStars();
+}
+
+
+window.addEventListener(
+    "resize",
+    resize
+);
+
+
+
+/* =========================================================
+   HEART EQUATION
+========================================================= */
+
+function heartPoint(t) {
+
+    return {
+
+        x:
+
+            16
+
+            *
+
+            Math.pow(
+                Math.sin(t),
+                3
+            ),
+
+
+        y:
+
+            -(
+
+                13
+                *
+                Math.cos(t)
+
+                -
+
+                5
+                *
+                Math.cos(
+                    2 * t
+                )
+
+                -
+
+                2
+                *
+                Math.cos(
+                    3 * t
+                )
+
+                -
+
+                Math.cos(
+                    4 * t
+                )
+
+            )
+
+    };
+}
+
+
+
+/* =========================================================
+   HEARTBEAT
+========================================================= */
+
+function heartbeat(time) {
+
+    const cycle =
+
+        (
+            time
+            %
+            2350
+        )
+
+        /
+        2350;
+
+
+    function pulse(
+        center,
+        width,
+        power
+    ) {
+
+        return (
+
+            power
+
+            *
+
+            Math.exp(
+
+                -Math.pow(
+
+                    (
+                        cycle
+                        -
+                        center
+                    )
+
+                    /
+                    width,
+
+                    2
+                )
+            )
+        );
+    }
+
+
+    return (
+
+        1
+
+        +
+
+        pulse(
+            .10,
+            .030,
+            .027
+        )
+
+        +
+
+        pulse(
+            .205,
+            .044,
+            .057
+        )
+    );
+}
+
+
+function beatEnergy(time) {
+
+    const cycle =
+
+        (
+            time
+            %
+            2350
+        )
+
+        /
+        2350;
+
+
+    function pulse(
+        center,
+        width,
+        strength
+    ) {
+
+        return (
+
+            strength
+
+            *
+
+            Math.exp(
+
+                -Math.pow(
+
+                    (
+                        cycle - center
+                    )
+
+                    /
+                    width,
+
+                    2
+                )
+            )
+        );
+    }
+
+
+    return clamp(
+
+        pulse(
+            .10,
+            .04,
+            .50
+        )
+
+        +
+
+        pulse(
+            .205,
+            .056,
+            1
+        ),
+
+        0,
+        1
+    );
+}
+
+
+
+/* =========================================================
+   3D PROJECT
+========================================================= */
+
+function project(
+    x,
+    y,
+    z,
+    heartScale,
+    time
+) {
+
+    /*
+       只轻轻转动。
+
+       让爱心保持正面，
+       不会像模型一样一直翻转。
+    */
+
+
+    const angleY =
+
+        Math.sin(
+            time
+            *
+            .00020
+        )
+
+        *
+        .145;
+
+
+    const angleX =
+
+        -.043
+
+        +
+
+        Math.sin(
+            time
+            *
+            .00014
+        )
+
+        *
+        .012;
+
+
+    const cosY =
+        Math.cos(
+            angleY
+        );
+
+
+    const sinY =
+        Math.sin(
+            angleY
+        );
+
+
+    let rx =
+
+        x
+        *
+        cosY
+
+        -
+
+        z
+        *
+        sinY;
+
+
+    let rz =
+
+        x
+        *
+        sinY
+
+        +
+
+        z
+        *
+        cosY;
+
+
+    const cosX =
+        Math.cos(
+            angleX
+        );
+
+
+    const sinX =
+        Math.sin(
+            angleX
+        );
+
+
+    const ry =
+
+        y
+        *
+        cosX
+
+        -
+
+        rz
+        *
+        sinX;
+
+
+    rz =
+
+        y
+        *
+        sinX
+
+        +
+
+        rz
+        *
+        cosX;
+
+
+    const perspective =
+
+        FOCAL
+
+        /
+
+        (
+            FOCAL
+            +
+            rz * 4.15
+        );
+
+
+    const baseScale =
+
+        Math.min(
+            W,
+            H
+        )
+
+        /
+        69;
+
+
+    return {
+
+        x:
+
+            cx
+
+            +
+
+            rx
+            *
+            baseScale
+            *
+            heartScale
+            *
+            perspective,
+
+
+        y:
+
+            cy
+
+            +
+
+            ry
+            *
+            baseScale
+            *
+            heartScale
+            *
+            perspective,
+
+
+        z:
+            rz,
+
+
+        scale:
+            perspective
+    };
+}
+
+
+
+/* =========================================================
+   STARS
+========================================================= */
+
+function buildStars() {
+
+    stars = [];
+
+
+    const count =
+
+        Math.max(
+
+            120,
+
+            Math.floor(
+
+                W
+                *
+                H
+
+                /
+                7800
+            )
+        );
+
+
+    for (
+        let i = 0;
+        i < count;
+        i++
+    ) {
+
+        stars.push({
+
+            x:
+                Math.random()
+                *
+                W,
+
+            y:
+                Math.random()
+                *
+                H,
+
+            size:
+                rand(
+                    .18,
+                    1.1
+                ),
+
+            phase:
+                rand(
+                    0,
+                    Math.PI * 2
+                ),
+
+            speed:
+                rand(
+                    .004,
+                    .017
+                ),
+
+            type:
+                Math.random()
+        });
+    }
+}
+
+
+
+/* =========================================================
+   INITIAL PARTICLE POSITION
+========================================================= */
+
+function createStartPoint() {
+
+    const angle =
+        rand(
+            0,
+            Math.PI * 2
+        );
+
+
+    const radius =
+
+        rand(
+
+            Math.min(
+                W,
+                H
+            )
+            *
+            .21,
+
+            Math.max(
+                W,
+                H
+            )
+            *
+            .62
+        );
+
+
+    return {
+
+        x:
+
+            cx
+
+            +
+
+            Math.cos(
+                angle
+            )
+
+            *
+            radius,
+
+
+        y:
+
+            cy
+
+            +
+
+            Math.sin(
+                angle
+            )
+
+            *
+            radius
+            *
+            .64,
+
+
+        angle,
+
+        radius
+    };
+}
+
+
+
+/* =========================================================
+   ADD PARTICLE
+========================================================= */
+
+function addHeartParticle(
+    bx,
+    by,
+    bz,
+    ratio,
+    outline = false
+) {
+
+    const start =
+        createStartPoint();
+
+
+    let hue;
+    let saturation;
+    let light;
+
+
+    /*
+       NEW COLOR SYSTEM
+
+       center:
+       ice white / cyan
+
+       middle:
+       cyan -> violet
+
+       edge:
+       violet + slight magenta
+    */
+
+
+    if (outline) {
+
+        if (
+            Math.random() < .60
+        ) {
+
+            hue =
+                rand(
+                    183,
+                    202
+                );
+
+        } else {
+
+            hue =
+                rand(
+                    260,
+                    292
+                );
+        }
+
+
+        saturation =
+            rand(
+                70,
+                93
+            );
+
+
+        light =
+            rand(
+                82,
+                97
+            );
+
+    }
+
+
+    else if (
+        ratio < .26
+    ) {
+
+        hue =
+            rand(
+                188,
+                215
+            );
+
+
+        saturation =
+            rand(
+                18,
+                46
+            );
+
+
+        light =
+            rand(
+                89,
+                99
+            );
+
+    }
+
+
+    else if (
+        ratio < .62
+    ) {
+
+        if (
+            Math.random() < .58
+        ) {
+
+            hue =
+                rand(
+                    190,
+                    215
+                );
+
+        } else {
+
+            hue =
+                rand(
+                    250,
+                    276
+                );
+        }
+
+
+        saturation =
+            rand(
+                45,
+                72
+            );
+
+
+        light =
+            rand(
+                72,
+                92
+            );
+
+    }
+
+
+    else {
+
+        const pick =
+            Math.random();
+
+
+        if (
+            pick < .45
+        ) {
+
+            hue =
+                rand(
+                    187,
+                    207
+                );
+
+        }
+
+        else if (
+            pick < .82
+        ) {
+
+            hue =
+                rand(
+                    264,
+                    294
+                );
+
+        }
+
+        else {
+
+            hue =
+                rand(
+                    317,
+                    336
+                );
+        }
+
+
+        saturation =
+            rand(
+                62,
+                89
+            );
+
+
+        light =
+            rand(
+                70,
+                91
+            );
+    }
+
+
+    heartParticles.push({
+
+        bx,
+        by,
+        bz,
+
+        ratio,
+
+        outline,
+
+
+        x:
+            start.x,
+
+        y:
+            start.y,
+
+
+        vx:
+            rand(
+                -.22,
+                .22
+            ),
+
+        vy:
+            rand(
+                -.22,
+                .22
+            ),
+
+
+        hue,
+
+        saturation,
+
+        light,
+
+
+        /*
+           粒子不画得太大。
+
+           这是清晰感的关键。
+        */
+
+        size:
+
+            outline
+
+            ?
+
+            rand(
+                .48,
+                1.08
+            )
+
+            :
+
+            rand(
+                .26,
+                .94
+            ),
+
+
+        alpha:
+
+            outline
+
+            ?
+
+            rand(
+                .76,
+                1
+            )
+
+            :
+
+            rand(
+                .53,
+                .91
+            ),
+
+
+        phase:
+            rand(
+                0,
+                Math.PI * 2
+            ),
+
+
+        delay:
+
+            outline
+
+            ?
+
+            rand(
+                1550,
+                2550
+            )
+
+            :
+
+            rand(
+                0,
+                2450
+            ),
+
+
+        glow:
+
+            Math.random()
+
+            <
+            (
+                outline
+                ?
+                .52
+                :
+                .115
+            ),
+
+
+        sparkle:
+
+            Math.random()
+
+            <
+            (
+                outline
+                ?
+                .037
+                :
+                .006
+            )
+    });
+}
+
+
+
+/* =========================================================
+   BUILD HEART
+========================================================= */
+
+function buildHeart() {
+
+    heartParticles.length =
+        0;
+
+
+    /*
+       INNER PARTICLES
+    */
+
+    for (
+        let i = 0;
+        i < HEART_COUNT;
+        i++
+    ) {
+
+        const t =
+            rand(
+                0,
+                Math.PI * 2
+            );
+
+
+        const hp =
+            heartPoint(t);
+
+
+        /*
+           balanced distribution
+
+           中央足够密，
+           外部也不会空。
+        */
+
+        const ratio =
+
+            Math.random()
+            <
+            .48
+
+            ?
+
+            Math.pow(
+                Math.random(),
+                1.48
+            )
+
+            :
+
+            Math.pow(
+                Math.random(),
+                .53
+            );
+
+
+        /*
+           3D thickness
+        */
+
+        const depth =
+
+            (
+                Math.random()
+                -
+                .5
+            )
+
+            *
+
+            (
+                2.2
+
+                +
+
+                5.6
+                *
+                (
+                    1
+                    -
+                    ratio
+                )
+            );
+
+
+        addHeartParticle(
+
+            hp.x
+            *
+            ratio,
+
+            hp.y
+            *
+            ratio,
+
+            depth,
+
+            ratio,
+
+            false
+        );
+    }
+
+
+    /*
+       OUTLINE
+    */
+
+    for (
+        let i = 0;
+        i < OUTLINE_COUNT;
+        i++
+    ) {
+
+        const t =
+
+            (
+                i
+                /
+                OUTLINE_COUNT
+            )
+
+            *
+            Math.PI
+            *
+            2
+
+            +
+
+            rand(
+                -.003,
+                .003
+            );
+
+
+        const hp =
+            heartPoint(t);
+
+
+        addHeartParticle(
+
+            hp.x
+            *
+            rand(
+                .998,
+                1.010
+            ),
+
+            hp.y
+            *
+            rand(
+                .998,
+                1.010
+            ),
+
+            rand(
+                -.85,
+                .85
+            ),
+
+            1,
+
+            true
+        );
+    }
+}
+
+
+
+/* =========================================================
+   ENERGY RINGS
+========================================================= */
+
+function buildRings() {
+
+    ringParticles.length =
+        0;
+
+
+    for (
+        let i = 0;
+        i < RING_COUNT;
+        i++
+    ) {
+
+        const random =
+            Math.random();
+
+
+        const layer =
+
+            random < .42
+
+            ?
+
+            0
+
+            :
+
+            random < .76
+
+            ?
+
+            1
+
+            :
+
+            2;
+
+
+        let radius;
+        let y;
+        let hue;
+
+
+        if (
+            layer === 0
+        ) {
+
+            radius =
+                rand(
+                    21.8,
+                    23.5
+                );
+
+
+            y =
+                rand(
+                    18.7,
+                    19.3
+                );
+
+
+            hue =
+                rand(
+                    186,
+                    205
+                );
+
+        }
+
+
+        else if (
+            layer === 1
+        ) {
+
+            radius =
+                rand(
+                    25,
+                    27.5
+                );
+
+
+            y =
+                rand(
+                    19.1,
+                    20
+                );
+
+
+            hue =
+                rand(
+                    260,
+                    289
+                );
+
+        }
+
+
+        else {
+
+            radius =
+                rand(
+                    29,
+                    33
+                );
+
+
+            y =
+                rand(
+                    19.5,
+                    20.8
+                );
+
+
+            hue =
+
+                Math.random() < .65
+
+                ?
+
+                rand(
+                    190,
+                    210
+                )
+
+                :
+
+                rand(
+                    315,
+                    332
+                );
+        }
+
+
+        ringParticles.push({
+
+            angle:
+                Math.random()
+                *
+                Math.PI
+                *
+                2,
+
+            radius,
+
+            y,
+
+            hue,
+
+            layer,
+
+            size:
+
+                layer === 0
+
+                ?
+
+                rand(
+                    .28,
+                    .82
+                )
+
+                :
+
+                rand(
+                    .18,
+                    .62
+                ),
+
+            alpha:
+
+                layer === 0
+
+                ?
+
+                rand(
+                    .40,
+                    .78
+                )
+
+                :
+
+                rand(
+                    .15,
+                    .46
+                ),
+
+            phase:
+                rand(
+                    0,
+                    Math.PI * 2
+                )
+        });
+    }
+}
+
+
+
+/* =========================================================
+   V HOLOGRAM
+========================================================= */
+
+function buildVGlyph() {
+
+    vGlyph.length =
+        0;
+
+
+    /*
+       Left part:
+       (-5,-6) -> (0,5)
+
+       Right:
+       (5,-6) -> (0,5)
+    */
+
+
+    const count =
+        260;
+
+
+    for (
+        let i = 0;
+        i < count;
+        i++
+    ) {
+
+        const side =
+            i % 2;
+
+
+        const t =
+            Math.random();
+
+
+        let x;
+        let y;
+
+
+        if (
+            side === 0
+        ) {
+
+            x =
+                -5
+                +
+                5 * t;
+
+
+            y =
+                -6
+                +
+                11 * t;
+
+        } else {
+
+            x =
+                5
+                -
+                5 * t;
+
+
+            y =
+                -6
+                +
+                11 * t;
+        }
+
+
+        vGlyph.push({
+
+            x,
+
+            y,
+
+            z:
+                rand(
+                    -.4,
+                    .4
+                ),
+
+            phase:
+                rand(
+                    0,
+                    Math.PI * 2
+                ),
+
+            size:
+                rand(
+                    .4,
+                    .95
+                ),
+
+            hue:
+
+                Math.random() < .65
+
+                ?
+
+                rand(
+                    185,
+                    205
+                )
+
+                :
+
+                rand(
+                    262,
+                    290
+                )
+        });
+    }
+}
+
+
+
+/* =========================================================
+   POINTER
+========================================================= */
+
+const pointer = {
+
+    x:
+        -9999,
+
+    y:
+        -9999,
+
+    active:
+        false,
+
+    down:
+        false
+};
+
+
+canvas.addEventListener(
+    "pointermove",
+    e => {
+
+        pointer.x =
+            e.clientX;
+
+
+        pointer.y =
+            e.clientY;
+
+
+        pointer.active =
+            true;
+
+
+        /*
+           futuristic cursor dust
+        */
+
+        if (
+            Math.random()
+            <
+            .56
+        ) {
+
+            cursorParticles.push({
+
+                x:
+                    pointer.x
+                    +
+                    rand(
+                        -4,
+                        4
+                    ),
+
+                y:
+                    pointer.y
+                    +
+                    rand(
+                        -4,
+                        4
+                    ),
+
+                vx:
+                    rand(
+                        -.12,
+                        .12
+                    ),
+
+                vy:
+                    rand(
+                        -.34,
+                        -.04
+                    ),
+
+                life:
+                    1,
+
+                decay:
+                    rand(
+                        .025,
+                        .052
+                    ),
+
+                size:
+                    rand(
+                        .28,
+                        .9
+                    ),
+
+                hue:
+
+                    Math.random() < .68
+
+                    ?
+
+                    rand(
+                        185,
+                        206
+                    )
+
+                    :
+
+                    rand(
+                        262,
+                        290
+                    )
+            });
+        }
+    }
+);
+
+
+canvas.addEventListener(
+    "pointerleave",
+    () => {
+
+        pointer.active =
+            false;
+    }
+);
+
+
+canvas.addEventListener(
+    "pointerdown",
+    e => {
+
+        pointer.down =
+            true;
+
+
+        pointer.x =
+            e.clientX;
+
+
+        pointer.y =
+            e.clientY;
+
+
+        energyBurst(
+            e.clientX,
+            e.clientY
+        );
+    }
+);
+
+
+window.addEventListener(
+    "pointerup",
+    () => {
+
+        pointer.down =
+            false;
+    }
+);
+
+
+
+/* =========================================================
+   CLICK ENERGY BURST
+========================================================= */
+
+function energyBurst(
+    x,
+    y
+) {
+
+    const radius =
+        245;
+
+
+    /*
+       push particles
+    */
+
+    for (
+        const p
+        of heartParticles
+    ) {
+
+        const dx =
+            p.x
+            -
+            x;
+
+
+        const dy =
+            p.y
+            -
+            y;
+
+
+        const distance =
+
+            Math.hypot(
+                dx,
+                dy
+            )
+            ||
+            1;
+
+
+        if (
+            distance
+            <
+            radius
+        ) {
+
+            const force =
+
+                (
+                    1
+                    -
+                    distance
+                    /
+                    radius
+                )
+
+                *
+
+                rand(
+                    1.2,
+                    4.1
+                );
+
+
+            p.vx +=
+
+                dx
+                /
+                distance
+
+                *
+                force;
+
+
+            p.vy +=
+
+                dy
+                /
+                distance
+
+                *
+                force;
+        }
+    }
+
+
+    /*
+       particles
+    */
+
+    for (
+        let i = 0;
+        i < 78;
+        i++
+    ) {
+
+        const angle =
+            rand(
+                0,
+                Math.PI * 2
+            );
+
+
+        const speed =
+            rand(
+                .45,
+                3.4
+            );
+
+
+        burstParticles.push({
+
+            x,
+            y,
+
+            vx:
+
+                Math.cos(
+                    angle
+                )
+
+                *
+                speed,
+
+
+            vy:
+
+                Math.sin(
+                    angle
+                )
+
+                *
+                speed,
+
+
+            life:
+                1,
+
+
+            decay:
+                rand(
+                    .013,
+                    .033
+                ),
+
+
+            size:
+                rand(
+                    .25,
+                    1.05
+                ),
+
+
+            hue:
+
+                Math.random() < .57
+
+                ?
+
+                rand(
+                    183,
+                    207
+                )
+
+                :
+
+                Math.random() < .8
+
+                ?
+
+                rand(
+                    260,
+                    292
+                )
+
+                :
+
+                rand(
+                    318,
+                    335
+                )
+        });
+    }
+
+
+    /*
+       energy rings
+    */
+
+    shockWaves.push({
+
+        x,
+        y,
+
+        radius:
+            8,
+
+        alpha:
+            .62,
+
+        speed:
+            3.8,
+
+        hue:
+            190
+    });
+
+
+    shockWaves.push({
+
+        x,
+        y,
+
+        radius:
+            5,
+
+        alpha:
+            .38,
+
+        speed:
+            2.8,
+
+        hue:
+            275
+    });
+}
+
+
+
+/* =========================================================
+   SPARKLE
+========================================================= */
+
+function drawSparkle(
+    x,
+    y,
+    size,
+    alpha,
+    hue
+) {
+
+    const len =
+        size
+        *
+        5.2;
+
+
+    ctx.save();
+
+
+    ctx.translate(
+        x,
+        y
+    );
+
+
+    ctx.strokeStyle =
+
+        `hsla(
+            ${hue},
+            85%,
+            97%,
+            ${alpha}
+        )`;
+
+
+    ctx.lineWidth =
+        Math.max(
+            .35,
+            size * .26
+        );
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        -len,
+        0
+    );
+
+    ctx.lineTo(
+        len,
+        0
+    );
+
+
+    ctx.moveTo(
+        0,
+        -len
+    );
+
+    ctx.lineTo(
+        0,
+        len
+    );
+
+
+    ctx.stroke();
+
+
+    ctx.restore();
+}
+
+
+
+/* =========================================================
+   MINI HEART
+========================================================= */
+
+function drawMiniHeart(
+    x,
+    y,
+    size,
+    alpha,
+    hue
+) {
+
+    ctx.save();
+
+
+    ctx.translate(
+        x,
+        y
+    );
+
+
+    ctx.scale(
+        size,
+        size
+    );
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        0,
+        2.5
+    );
+
+
+    ctx.bezierCurveTo(
+        -4,
+        -.8,
+        -4,
+        -5,
+        0,
+        -2.8
+    );
+
+
+    ctx.bezierCurveTo(
+        4,
+        -5,
+        4,
+        -.8,
+        0,
+        2.5
+    );
+
+
+    ctx.fillStyle =
+
+        `hsla(
+            ${hue},
+            76%,
+            80%,
+            ${alpha}
+        )`;
+
+
+    ctx.fill();
+
+
+    ctx.restore();
+}
+
+
+
+/* =========================================================
+   BACK LIGHT
+========================================================= */
+
+function drawAmbientGlow(
+    formation,
+    energy
+) {
+
+    const radius =
+
+        Math.min(
+            W,
+            H
+        )
+
+        *
+
+        (
+            .24
+
+            +
+
+            formation
+            *
+            .075
+
+            +
+
+            energy
+            *
+            .018
+        );
+
+
+    const gradient =
+
+        ctx.createRadialGradient(
+
+            cx,
+            cy,
+            0,
+
+            cx,
+            cy,
+            radius
+        );
+
+
+    gradient.addColorStop(
+
+        0,
+
+        `rgba(
+            196,
+            245,
+            255,
+            ${.009 +
+            formation * .025 +
+            energy * .018}
+        )`
+    );
+
+
+    gradient.addColorStop(
+
+        .34,
+
+        `rgba(
+            70,
+            210,
+            255,
+            ${.006 +
+            formation * .016}
+        )`
+    );
+
+
+    gradient.addColorStop(
+
+        .67,
+
+        `rgba(
+            135,
+            75,
+            255,
+            ${.004 +
+            formation * .012}
+        )`
+    );
+
+
+    gradient.addColorStop(
+        1,
+        "rgba(0,0,0,0)"
+    );
+
+
+    ctx.fillStyle =
+        gradient;
+
+
+    ctx.fillRect(
+
+        cx - radius,
+
+        cy - radius,
+
+        radius * 2,
+
+        radius * 2
+    );
+}
+
+
+
+/* =========================================================
+   TECHNO HUD
+========================================================= */
+
+function drawTechHud(
+    now,
+    formation,
+    energy
+) {
+
+    if (
+        formation < .45
+    ) {
+
+        return;
+    }
+
+
+    const alpha =
+
+        (
+            formation
+            -
+            .45
+        )
+
+        /
+        .55;
+
+
+    const ringCenter =
+
+        project(
+            0,
+            19.6,
+            0,
+            1,
+            now
+        );
+
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    /*
+       horizontal energy ellipses
+    */
+
+    ctx.lineWidth =
+        .65;
+
+
+    ctx.strokeStyle =
+
+        `rgba(
+            82,
+            217,
+            255,
+            ${alpha * .13}
+        )`;
+
+
+    ctx.beginPath();
+
+
+    ctx.ellipse(
+
+        ringCenter.x,
+
+        ringCenter.y,
+
+        220
+        +
+        energy * 5,
+
+        41
+        +
+        energy * 2,
+
+        0,
+
+        now * .00014,
+
+        now * .00014
+        +
+        Math.PI * 1.35
+    );
+
+
+    ctx.stroke();
+
+
+    ctx.strokeStyle =
+
+        `rgba(
+            167,
+            116,
+            255,
+            ${alpha * .11}
+        )`;
+
+
+    ctx.beginPath();
+
+
+    ctx.ellipse(
+
+        ringCenter.x,
+
+        ringCenter.y,
+
+        258
+        +
+        energy * 6,
+
+        49
+        +
+        energy * 2,
+
+        0,
+
+        -now * .00010,
+
+        -now * .00010
+        +
+        Math.PI * .95
+    );
+
+
+    ctx.stroke();
+
+
+
+    /*
+       heart scanner
+    */
+
+    const scan =
+        (
+            Math.sin(
+                now * .0011
+            )
+            +
+            1
+        )
+        /
+        2;
+
+
+    const scanY =
+
+        cy
+        -
+        160
+
+        +
+        scan
+        *
+        315;
+
+
+    const scanGradient =
+
+        ctx.createLinearGradient(
+
+            cx - 190,
+            scanY,
+
+            cx + 190,
+            scanY
+        );
+
+
+    scanGradient.addColorStop(
+        0,
+        "rgba(85,220,255,0)"
+    );
+
+
+    scanGradient.addColorStop(
+        .5,
+        `rgba(
+            91,
+            224,
+            255,
+            ${alpha * .08}
+        )`
+    );
+
+
+    scanGradient.addColorStop(
+        1,
+        "rgba(85,220,255,0)"
+    );
+
+
+    ctx.strokeStyle =
+        scanGradient;
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        cx - 190,
+        scanY
+    );
+
+
+    ctx.lineTo(
+        cx + 190,
+        scanY
+    );
+
+
+    ctx.stroke();
+
+
+    /*
+       small targeting ticks
+    */
+
+    ctx.strokeStyle =
+
+        `rgba(
+            122,
+            221,
+            255,
+            ${alpha * .16}
+        )`;
+
+
+    ctx.lineWidth =
+        .7;
+
+
+    const radius =
+        193;
+
+
+    const tick =
+        11;
+
+
+    for (
+        let i = 0;
+        i < 4;
+        i++
+    ) {
+
+        const a =
+
+            i
+            *
+            Math.PI
+            /
+            2
+
+            +
+
+            now
+            *
+            .00008;
+
+
+        const x1 =
+
+            cx
+            +
+            Math.cos(a)
+            *
+            radius;
+
+
+        const y1 =
+
+            cy
+            +
+            Math.sin(a)
+            *
+            radius;
+
+
+        const x2 =
+
+            cx
+            +
+            Math.cos(a)
+            *
+            (
+                radius
+                +
+                tick
+            );
+
+
+        const y2 =
+
+            cy
+            +
+            Math.sin(a)
+            *
+            (
+                radius
+                +
+                tick
+            );
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+            x1,
+            y1
+        );
+
+
+        ctx.lineTo(
+            x2,
+            y2
+        );
+
+
+        ctx.stroke();
+    }
+
+
+    ctx.restore();
+}
+
+
+
+/* =========================================================
+   FALLING LIGHT
+========================================================= */
+
+function spawnFallingParticle(
+    elapsed
+) {
+
+    if (
+        elapsed
+        <
+        5900
+    ) {
+
+        return;
+    }
+
+
+    if (
+        fallingParticles.length
+        >
+        65
+    ) {
+
+        return;
+    }
+
+
+    if (
+        Math.random()
+        >
+        .14
+    ) {
+
+        return;
+    }
+
+
+    for (
+        let i = 0;
+        i < 8;
+        i++
+    ) {
+
+        const p =
+
+            heartParticles[
+                Math.floor(
+                    Math.random()
+                    *
+                    heartParticles.length
+                )
+            ];
+
+
+        if (
+            p
+            &&
+            p.y
+            >
+            cy + 70
+        ) {
+
+            fallingParticles.push({
+
+                x:
+                    p.x,
+
+                y:
+                    p.y,
+
+                vx:
+                    rand(
+                        -.12,
+                        .12
+                    ),
+
+                vy:
+                    rand(
+                        .24,
+                        .65
+                    ),
+
+                life:
+                    1,
+
+                decay:
+                    rand(
+                        .008,
+                        .015
+                    ),
+
+                size:
+                    rand(
+                        .25,
+                        .8
+                    ),
+
+                hue:
+
+                    Math.random() < .72
+
+                    ?
+
+                    rand(
+                        188,
+                        207
+                    )
+
+                    :
+
+                    rand(
+                        265,
+                        289
+                    )
+            });
+
+
+            break;
+        }
+    }
+}
+
+
+
+/* =========================================================
+   MINI HEARTS
+========================================================= */
+
+function spawnMiniHeart(
+    elapsed
+) {
+
+    if (
+        elapsed
+        <
+        7300
+    ) {
+
+        return;
+    }
+
+
+    if (
+        miniHearts.length
+        >
+        7
+    ) {
+
+        return;
+    }
+
+
+    if (
+        Math.random()
+        >
+        .004
+    ) {
+
+        return;
+    }
+
+
+    miniHearts.push({
+
+        x:
+
+            cx
+
+            +
+            rand(
+                -150,
+                150
+            ),
+
+        y:
+
+            cy
+
+            +
+            rand(
+                -70,
+                155
+            ),
+
+        vx:
+            rand(
+                -.08,
+                .08
+            ),
+
+        vy:
+            rand(
+                -.22,
+                -.42
+            ),
+
+        phase:
+            rand(
+                0,
+                Math.PI * 2
+            ),
+
+        life:
+            1,
+
+        decay:
+            rand(
+                .003,
+                .005
+            ),
+
+        size:
+            rand(
+                .35,
+                .65
+            ),
+
+        hue:
+
+            Math.random() < .55
+
+            ?
+
+            rand(
+                190,
+                205
+            )
+
+            :
+
+            rand(
+                310,
+                330
+            )
+    });
+}
+
+
+
+/* =========================================================
+   V HOLOGRAM DRAW
+========================================================= */
+
+function drawVGlyph(
+    now,
+    elapsed
+) {
+
+    /*
+       V appears:
+
+       7.0 sec
+
+       strongest around:
+       8.3 sec
+
+       disappears:
+       10.6 sec
+    */
+
+
+    const start =
+        7000;
+
+
+    const end =
+        10600;
+
+
+    if (
+        elapsed < start
+        ||
+        elapsed > end
+    ) {
+
+        return;
+    }
+
+
+    const t =
+
+        (
+            elapsed
+            -
+            start
+        )
+
+        /
+        (
+            end
+            -
+            start
+        );
+
+
+    /*
+       fade in + fade out
+    */
+
+    const envelope =
+
+        Math.pow(
+
+            Math.sin(
+                Math.PI * t
+            ),
+
+            1.15
+        );
+
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    for (
+        const p
+        of vGlyph
+    ) {
+
+        const dissolve =
+
+            t > .58
+
+            ?
+
+            (
+                t
+                -
+                .58
+            )
+
+            /
+            .42
+
+            :
+
+            0;
+
+
+        const projected =
+
+            project(
+
+                p.x
+
+                *
+                (
+                    1
+                    +
+                    dissolve * .32
+                ),
+
+                p.y
+
+                +
+                Math.sin(
+                    now * .002
+                    +
+                    p.phase
+                )
+                *
+                .07
+
+                +
+                dissolve
+                *
+                Math.sin(
+                    p.phase
+                )
+                *
+                2.2,
+
+                p.z,
+
+                1,
+
+                now
+            );
+
+
+        const alpha =
+
+            envelope
+            *
+            (
+                1
+                -
+                dissolve * .35
+            );
+
+
+        /*
+           glow
+        */
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            projected.x,
+
+            projected.y,
+
+            p.size * 3.2,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+
+            `hsla(
+                ${p.hue},
+                90%,
+                75%,
+                ${alpha * .055}
+            )`;
+
+
+        ctx.fill();
+
+
+        /*
+           core
+        */
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            projected.x,
+
+            projected.y,
+
+            p.size,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+
+            `hsla(
+                ${p.hue},
+                80%,
+                92%,
+                ${alpha * .88}
+            )`;
+
+
+        ctx.fill();
+    }
+
+
+    ctx.restore();
+}
+
+
+
+/* =========================================================
+   MAIN LOOP
+========================================================= */
+
+function animate(now) {
+
+    const elapsed =
+        now
+        -
+        startTime;
+
+
+    const formation =
+
+        easeOutCubic(
+
+            clamp(
+
+                elapsed
+                /
+                FORMATION_TIME,
+
+                0,
+                1
+            )
+        );
+
+
+    const hb =
+        heartbeat(now);
+
+
+    const energy =
+
+        beatEnergy(now)
+        *
+        formation;
+
+
+
+    /* =====================================================
+       BACKGROUND TRAIL
+    ===================================================== */
+
+    ctx.fillStyle =
+        "rgba(1,2,8,.31)";
+
+
+    ctx.fillRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+
+    drawAmbientGlow(
+        formation,
+        energy
+    );
+
+
+
+    /* =====================================================
+       STARS
+    ===================================================== */
+
+    for (
+        const s
+        of stars
+    ) {
+
+        s.phase +=
+            s.speed;
+
+
+        const flicker =
+
+            (
+                Math.sin(
+                    s.phase
+                )
+                +
+                1
+            )
+            /
+            2;
+
+
+        const alpha =
+
+            .055
+
+            +
+            flicker
+            *
+            .13;
+
+
+        let color;
+
+
+        if (
+            s.type < .70
+        ) {
+
+            color =
+
+                `rgba(
+                    185,
+                    235,
+                    255,
+                    ${alpha}
+                )`;
+
+        }
+
+
+        else if (
+            s.type < .91
+        ) {
+
+            color =
+
+                `rgba(
+                    171,
+                    146,
+                    255,
+                    ${alpha * .85}
+                )`;
+
+        }
+
+
+        else {
+
+            color =
+
+                `rgba(
+                    255,
+                    151,
+                    214,
+                    ${alpha * .72}
+                )`;
+        }
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            s.x,
+
+            s.y,
+
+            s.size,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+            color;
+
+
+        ctx.fill();
+    }
+
+
+
+    /* =====================================================
+       HEART PARTICLES
+    ===================================================== */
+
+    const drawList =
+        [];
+
+
+    for (
+        const p
+        of heartParticles
+    ) {
+
+        const localProgress =
+
+            clamp(
+
+                (
+                    elapsed
+                    -
+                    p.delay
+                )
+
+                /
+                3300,
+
+                0,
+                1
+            );
+
+
+        const localFormation =
+
+            easeOutCubic(
+                localProgress
+            );
+
+
+        const heartScale =
+
+            1
+
+            +
+
+            (
+                hb - 1
+            )
+
+            *
+            localFormation;
+
+
+        const floatY =
+
+            Math.sin(
+
+                now
+                *
+                .00095
+
+                +
+                p.phase
+            )
+
+            *
+            .038
+
+            *
+            localFormation;
+
+
+        const target =
+
+            project(
+
+                p.bx,
+
+                p.by
+                +
+                floatY,
+
+                p.bz,
+
+                heartScale,
+
+                now
+            );
+
+
+
+        /* =================================================
+           PRE-FORMATION ORBIT
+        ================================================= */
+
+        if (
+            localProgress <= 0
+        ) {
+
+            const dx =
+                p.x - cx;
+
+
+            const dy =
+                p.y - cy;
+
+
+            const distance =
+
+                Math.hypot(
+                    dx,
+                    dy
+                )
+                ||
+                1;
+
+
+            const tangentX =
+                -dy
+                /
+                distance;
+
+
+            const tangentY =
+                dx
+                /
+                distance;
+
+
+            /*
+               orbital velocity
+            */
+
+            p.vx +=
+
+                tangentX
+                *
+                .008;
+
+
+            p.vy +=
+
+                tangentY
+                *
+                .0056;
+
+
+            /*
+               gravity
+            */
+
+            p.vx +=
+
+                (
+                    cx - p.x
+                )
+
+                *
+                .000014;
+
+
+            p.vy +=
+
+                (
+                    cy - p.y
+                )
+
+                *
+                .000014;
+        }
+
+
+        else {
+
+            /*
+               target attraction
+            */
+
+            const spring =
+
+                .004
+
+                +
+
+                localFormation
+                *
+                .038;
+
+
+            p.vx +=
+
+                (
+                    target.x
+                    -
+                    p.x
+                )
+
+                *
+                spring;
+
+
+            p.vy +=
+
+                (
+                    target.y
+                    -
+                    p.y
+                )
+
+                *
+                spring;
+        }
+
+
+
+        /* =================================================
+           POINTER FIELD
+        ================================================= */
+
+        if (
+            pointer.active
+            &&
+            localProgress > .05
+        ) {
+
+            const dx =
+                p.x
+                -
+                pointer.x;
+
+
+            const dy =
+                p.y
+                -
+                pointer.y;
+
+
+            const distance =
+
+                Math.hypot(
+                    dx,
+                    dy
+                )
+                ||
+                1;
+
+
+            const radius =
+
+                pointer.down
+
+                ?
+
+                170
+
+                :
+
+                112;
+
+
+            if (
+                distance
+                <
+                radius
+            ) {
+
+                const force =
+
+                    Math.pow(
+
+                        1
+
+                        -
+
+                        distance
+                        /
+                        radius,
+
+                        2
+                    )
+
+                    *
+
+                    (
+                        pointer.down
+
+                        ?
+
+                        1.08
+
+                        :
+
+                        .41
+                    );
+
+
+                p.vx +=
+
+                    dx
+                    /
+                    distance
+
+                    *
+                    force;
+
+
+                p.vy +=
+
+                    dy
+                    /
+                    distance
+
+                    *
+                    force;
+            }
+        }
+
+
+
+        /*
+           stable damping
+        */
+
+        p.vx *=
+            .888;
+
+
+        p.vy *=
+            .888;
+
+
+        p.x +=
+            p.vx;
+
+
+        p.y +=
+            p.vy;
+
+
+
+        /* =================================================
+           DEPTH
+        ================================================= */
+
+        const depth =
+
+            clamp(
+
+                (
+                    target.z
+                    +
+                    8
+                )
+
+                /
+                16,
+
+                0,
+                1
+            );
+
+
+        drawList.push({
+
+            x:
+                p.x,
+
+            y:
+                p.y,
+
+            z:
+                target.z,
+
+            size:
+
+                p.size
+
+                *
+
+                (
+                    .75
+                    +
+                    depth * .31
+                ),
+
+            hue:
+                p.hue,
+
+            saturation:
+                p.saturation,
+
+            light:
+
+                Math.min(
+
+                    99,
+
+                    p.light
+
+                    +
+                    depth * 4
+
+                    +
+                    energy * 2.5
+                ),
+
+            alpha:
+
+                p.alpha
+
+                *
+
+                (
+                    .14
+                    +
+                    localFormation * .86
+                )
+
+                *
+
+                (
+                    .80
+                    +
+                    depth * .20
+                ),
+
+            glow:
+                p.glow,
+
+            sparkle:
+                p.sparkle,
+
+            phase:
+                p.phase
+        });
+    }
+
+
+
+    /*
+       z sorting
+    */
+
+    drawList.sort(
+
+        (a, b) =>
+            b.z - a.z
+    );
+
+
+
+    /* =====================================================
+       DRAW HEART
+    ===================================================== */
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    for (
+        const p
+        of drawList
+    ) {
+
+        /*
+           subtle glow
+
+           少数粒子才画大光晕，
+           所以画面不会糊。
+        */
+
+        if (
+            p.glow
+        ) {
+
+            ctx.beginPath();
+
+
+            ctx.arc(
+
+                p.x,
+                p.y,
+
+                Math.max(
+                    .6,
+                    p.size * 2.8
+                ),
+
+                0,
+                Math.PI * 2
+            );
+
+
+            ctx.fillStyle =
+
+                `hsla(
+                    ${p.hue},
+                    90%,
+                    70%,
+                    ${p.alpha * .033}
+                )`;
+
+
+            ctx.fill();
+        }
+
+
+
+        /*
+           particle outer rim
+        */
+
+        if (
+            p.size > .70
+        ) {
+
+            ctx.beginPath();
+
+
+            ctx.arc(
+
+                p.x,
+                p.y,
+
+                p.size * 1.32,
+
+                0,
+                Math.PI * 2
+            );
+
+
+            ctx.fillStyle =
+
+                `hsla(
+                    ${p.hue},
+                    85%,
+                    70%,
+                    ${p.alpha * .13}
+                )`;
+
+
+            ctx.fill();
+        }
+
+
+
+        /*
+           CLEAR CORE PARTICLE
+        */
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            p.x,
+            p.y,
+
+            Math.max(
+                .18,
+                p.size
+            ),
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+
+            `hsla(
+                ${p.hue},
+                ${p.saturation}%,
+                ${p.light}%,
+                ${p.alpha}
+            )`;
+
+
+        ctx.fill();
+
+
+
+        /*
+           micro sparkle
+        */
+
+        if (
+            p.sparkle
+            &&
+            formation > .74
+        ) {
+
+            const blink =
+
+                Math.max(
+
+                    0,
+
+                    Math.sin(
+
+                        now * .0026
+
+                        +
+                        p.phase
+                    )
+                );
+
+
+            if (
+                blink
+                >
+                .925
+            ) {
+
+                drawSparkle(
+
+                    p.x,
+                    p.y,
+
+                    p.size
+                    *
+                    .72,
+
+                    (
+                        blink
+                        -
+                        .925
+                    )
+                    *
+                    9.5,
+
+                    p.hue
+                );
+            }
+        }
+    }
+
+
+    ctx.restore();
+
+
+
+    /* =====================================================
+       TECHNOLOGY HUD
+    ===================================================== */
+
+    drawTechHud(
+        now,
+        formation,
+        energy
+    );
+
+
+
+    /* =====================================================
+       ENERGY RINGS
+    ===================================================== */
+
+    const ringReveal =
+
+        easeOutCubic(
+
+            clamp(
+
+                (
+                    elapsed
+                    -
+                    2800
+                )
+
+                /
+                2600,
+
+                0,
+                1
+            )
+        );
+
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    for (
+        const p
+        of ringParticles
+    ) {
+
+        let direction;
+
+
+        if (
+            p.layer === 0
+        ) {
+
+            direction =
+                1;
+
+        }
+
+        else if (
+            p.layer === 1
+        ) {
+
+            direction =
+                -1;
+
+        }
+
+        else {
+
+            direction =
+                .45;
+        }
+
+
+        const angle =
+
+            p.angle
+
+            +
+
+            now
+            *
+            .00014
+
+            *
+            direction;
+
+
+        const pulse =
+
+            1
+
+            +
+
+            Math.sin(
+
+                now * .0013
+
+                +
+                p.phase
+            )
+
+            *
+            .012
+
+            +
+
+            energy
+            *
+            .022;
+
+
+        const x =
+
+            Math.cos(
+                angle
+            )
+
+            *
+            p.radius
+            *
+            pulse;
+
+
+        const z =
+
+            Math.sin(
+                angle
+            )
+
+            *
+            p.radius
+            *
+            pulse;
+
+
+        const pos =
+
+            project(
+
+                x,
+
+                p.y,
+
+                z,
+
+                1,
+
+                now
+            );
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            pos.x,
+            pos.y,
+
+            p.size,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+
+            `hsla(
+                ${p.hue},
+                88%,
+                76%,
+                ${p.alpha * ringReveal}
+            )`;
+
+
+        ctx.fill();
+    }
+
+
+    ctx.restore();
+
+
+
+    /* =====================================================
+       V HOLOGRAM
+    ===================================================== */
+
+    drawVGlyph(
+        now,
+        elapsed
+    );
+
+
+
+    /* =====================================================
+       FALLING LIGHT
+    ===================================================== */
+
+    spawnFallingParticle(
+        elapsed
+    );
+
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    for (
+        let i =
+            fallingParticles.length - 1;
+
+        i >= 0;
+
+        i--
+    ) {
+
+        const p =
+            fallingParticles[i];
+
+
+        p.x +=
+            p.vx;
+
+
+        p.y +=
+            p.vy;
+
+
+        p.vy +=
+            .005;
+
+
+        p.life -=
+            p.decay;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            p.x,
+            p.y,
+
+            p.size,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+
+            `hsla(
+                ${p.hue},
+                90%,
+                83%,
+                ${p.life * .72}
+            )`;
+
+
+        ctx.fill();
+
+
+        if (
+            p.life <= 0
+            ||
+            p.y > H
+        ) {
+
+            fallingParticles.splice(
+                i,
+                1
+            );
+        }
+    }
+
+
+    ctx.restore();
+
+
+
+    /* =====================================================
+       MINI HEARTS
+    ===================================================== */
+
+    spawnMiniHeart(
+        elapsed
+    );
+
+
+    for (
+        let i =
+            miniHearts.length - 1;
+
+        i >= 0;
+
+        i--
+    ) {
+
+        const p =
+            miniHearts[i];
+
+
+        p.phase +=
+            .018;
+
+
+        p.x +=
+
+            p.vx
+
+            +
+
+            Math.sin(
+                p.phase
+            )
+
+            *
+            .10;
+
+
+        p.y +=
+            p.vy;
+
+
+        p.life -=
+            p.decay;
+
+
+        drawMiniHeart(
+
+            p.x,
+
+            p.y,
+
+            p.size,
+
+            p.life
+            *
+            .33,
+
+            p.hue
+        );
+
+
+        if (
+            p.life <= 0
+        ) {
+
+            miniHearts.splice(
+                i,
+                1
+            );
+        }
+    }
+
+
+
+    /* =====================================================
+       CURSOR PARTICLES
+    ===================================================== */
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    for (
+        let i =
+            cursorParticles.length - 1;
+
+        i >= 0;
+
+        i--
+    ) {
+
+        const p =
+            cursorParticles[i];
+
+
+        p.x +=
+            p.vx;
+
+
+        p.y +=
+            p.vy;
+
+
+        p.life -=
+            p.decay;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            p.x,
+            p.y,
+
+            p.size,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+
+            `hsla(
+                ${p.hue},
+                92%,
+                82%,
+                ${p.life * .72}
+            )`;
+
+
+        ctx.fill();
+
+
+        if (
+            p.life <= 0
+        ) {
+
+            cursorParticles.splice(
+                i,
+                1
+            );
+        }
+    }
+
+
+    ctx.restore();
+
+
+
+    /* =====================================================
+       BURST PARTICLES
+    ===================================================== */
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    for (
+        let i =
+            burstParticles.length - 1;
+
+        i >= 0;
+
+        i--
+    ) {
+
+        const p =
+            burstParticles[i];
+
+
+        p.x +=
+            p.vx;
+
+
+        p.y +=
+            p.vy;
+
+
+        p.vx *=
+            .974;
+
+
+        p.vy *=
+            .974;
+
+
+        p.life -=
+            p.decay;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            p.x,
+            p.y,
+
+            p.size,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+
+            `hsla(
+                ${p.hue},
+                92%,
+                81%,
+                ${p.life}
+            )`;
+
+
+        ctx.fill();
+
+
+        if (
+            p.life <= 0
+        ) {
+
+            burstParticles.splice(
+                i,
+                1
+            );
+        }
+    }
+
+
+    ctx.restore();
+
+
+
+    /* =====================================================
+       SHOCK WAVES
+    ===================================================== */
+
+    ctx.save();
+
+
+    ctx.globalCompositeOperation =
+        "lighter";
+
+
+    for (
+        let i =
+            shockWaves.length - 1;
+
+        i >= 0;
+
+        i--
+    ) {
+
+        const p =
+            shockWaves[i];
+
+
+        p.radius +=
+            p.speed;
+
+
+        p.alpha *=
+            .948;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            p.x,
+            p.y,
+
+            p.radius,
+
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.strokeStyle =
+
+            `hsla(
+                ${p.hue},
+                90%,
+                77%,
+                ${p.alpha}
+            )`;
+
+
+        ctx.lineWidth =
+            .8;
+
+
+        ctx.stroke();
+
+
+        if (
+            p.alpha
+            <
+            .012
+        ) {
+
+            shockWaves.splice(
+                i,
+                1
+            );
+        }
+    }
+
+
+    ctx.restore();
+
+
+
+    /* =====================================================
+       VINKI SIGNATURE
+    ===================================================== */
+
+    if (
+        !signatureShown
+        &&
+        elapsed
+        >
+        6100
+    ) {
+
+        signatureShown =
+            true;
+
+
+        signatureWrap
+            .classList
+            .add(
+                "show"
+            );
+    }
+
+
+
+    requestAnimationFrame(
+        animate
+    );
+}
+
+
+
+/* =========================================================
+   START
+========================================================= */
+
+resize();
+
+buildHeart();
+
+buildRings();
+
+buildVGlyph();
+
+
+requestAnimationFrame(
+    animate
+);
+
+</script>
+
+
+</body>
+
+</html>
